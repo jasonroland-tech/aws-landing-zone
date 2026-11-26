@@ -8,7 +8,7 @@ resource "aws_organizations_organization" "this" {
     "sso.amazonaws.com",
   ]
 
-  enabled_policy_types = ["SERVICE_CONTROL_POLICY"]
+  enabled_policy_types = ["SERVICE_CONTROL_POLICY", "TAG_POLICY"]
 }
 
 locals {

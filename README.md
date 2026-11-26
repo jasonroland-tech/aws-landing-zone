@@ -14,7 +14,7 @@ Before Lakeview Health deploys anything to AWS, it needs a foundation: separate 
 | Identity federation | Okta groups (SCIM) mapped to Identity Center permission sets per account ([`03-access`](stacks/03-access)) |
 | Least privilege | 1 hour admin sessions; read only that can't read secrets or object data |
 | Terraform at work | Importing an existing organization, cross account providers with `assume_role`, layered stacks |
-| Cost control | Organization budget with actual and forecast alerts |
+| Cost control | Organization budget with actual and forecast alerts; tag policy so every resource carries Environment, Owner, Project and DataClass |
 
 ## Design
 

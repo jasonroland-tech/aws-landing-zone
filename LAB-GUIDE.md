@@ -56,7 +56,7 @@ terraform import aws_organizations_organization.this o-abc123
 
 **4. Plan and apply.**
 ```bash
-terraform plan        # expect: 2 OUs, 2 accounts, 4 SCPs, 8 attachments, 1 budget (and the org if you didn't import)
+terraform plan        # expect: 2 OUs, 2 accounts, 4 SCPs + 1 tag policy and their attachments, 1 budget (and the org if you didn't import)
 terraform apply
 ```
 Creating the accounts takes a few minutes. 📸 the `Apply complete!` line, then AWS Organizations > AWS accounts showing `lakeview-log-archive` under **Security** and `lakeview-dev` under **Workloads**.
@@ -68,6 +68,7 @@ Creating the accounts takes a few minutes. 📸 the `Apply complete!` line, then
 | Log Archive account | Holds audit logs where the people who run apps can't delete them |
 | Dev account | Where the next projects deploy. Isolated: a mistake here can't touch logs or billing |
 | 4 SCPs on both OUs | Guardrails that even an account admin can't override |
+| Tag policy | Standard tag keys and values (Environment, Owner, Project, DataClass) across every account, in report mode first |
 | Budget | Emails you at 50% spent and when the month is forecast to go over |
 
 Confirm the budget email subscription if AWS sends one.
