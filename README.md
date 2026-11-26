@@ -46,6 +46,12 @@ Before Lakeview Health deploys anything to AWS, it needs a foundation: separate 
 - `terraform.tfvars` (emails, account IDs) and state files are ignored by Git.
 - Production next steps: remote state per stack, delegated administrators for security services, and a separate audit account.
 
+## Engineering standards
+
+- **Every push:** format and validate checks, tests, and a Trivy scan for misconfigurations and committed secrets, published to the repo's Security tab.
+- **Dependabot** opens weekly pull requests to keep GitHub Actions, Terraform providers, packages and base images current.
+- **Changes go through pull requests** with a template (what and why, testing, risk and rollback, security impact) and a CODEOWNERS review.
+
 ## Run it
 
 See [LAB-GUIDE.md](LAB-GUIDE.md). Next project: [aws-app-platform](https://github.com/jasonroland-tech/aws-app-platform) deploys into the dev account.
