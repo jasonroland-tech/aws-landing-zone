@@ -1,14 +1,15 @@
-# The organization itself. If your account already has one (IAM Identity Center from the
-# Okta to AWS lab creates one), import it instead of creating it. See LAB-GUIDE Part 1.
+# The organization itself. It already exists (the AWS sign up's "advanced features" created it),
+# so it's imported into Terraform instead of created. See LAB-GUIDE Part 1.
 resource "aws_organizations_organization" "this" {
   feature_set = "ALL"
 
-  aws_service_access_principals = [
-    "cloudtrail.amazonaws.com",
-    "sso.amazonaws.com",
-  ]
+  # Terraform owns this whole list: any service left out gets its trusted access turned OFF.
+  # So it lists everything already enabled (found with list-aws-service-access-for-organization)
+  # plus CloudTrail, which the logging stack needs.
+  aws_service_access_principals = concat(var.existing_service_access_principals, ["cloudtrail.amazonaws.com"])
 
-  enabled_policy_types = ["SERVICE_CONTROL_POLICY", "TAG_POLICY"]
+  # Same rule for policy types: keep any that were already on.
+  enabled_policy_types = distinct(concat(var.existing_policy_types, ["SERVICE_CONTROL_POLICY", "TAG_POLICY"]))
 }
 
 locals {

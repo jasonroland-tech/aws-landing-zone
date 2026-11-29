@@ -1,6 +1,16 @@
 # Copy to terraform.tfvars (ignored by Git) and fill in.
+
+# New accounts Terraform creates. Each needs an email no AWS account has used before.
 account_emails = {
   log_archive = "you+lz-logs@gmail.com"
   dev         = "you+lz-dev@gmail.com"
 }
+
+# Accounts that already exist. Copy their emails from:
+#   aws organizations list-accounts --query "Accounts[].[Name,Email]" --output table
+existing_accounts = {
+  identity_admin_email = "you+identity@gmail.com"
+  sandbox_email        = "you@gmail.com"
+}
+
 budget_email = "you@gmail.com"

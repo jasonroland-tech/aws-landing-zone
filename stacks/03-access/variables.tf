@@ -1,6 +1,7 @@
 variable "region" {
-  type    = string
-  default = "us-east-2"
+  description = "IAM Identity Center's home Region. Permission sets live here, not in the workload Region."
+  type        = string
+  default     = "us-east-1"
 }
 
 variable "dev_account_id" {

@@ -9,7 +9,8 @@ terraform {
   }
 }
 
-# Management account, home region (where IAM Identity Center was enabled in the Okta to AWS lab).
+# Management account, in IAM Identity Center's home Region (us-east-1). The management account can
+# manage permission sets and assignments even though a delegated admin runs Identity Center day to day.
 provider "aws" {
   region = var.region
 

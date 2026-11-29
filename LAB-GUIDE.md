@@ -9,62 +9,79 @@
 ## Before you start
 
 **Accounts**
-- [ ] **AWS account from the Okta to AWS lab.** It becomes the **management account**. Root MFA is on, and IAM Identity Center is enabled with Okta.
+- [ ] **The AWS organization from the Okta to AWS lab.** The new AWS sign up's "advanced features" already created it with three accounts: **Management**, **Identity Delegated Admin** (runs IAM Identity Center, home Region us-east-1) and a workload account. Root MFA is on, and Identity Center trusts Okta.
 - [ ] **Two new email addresses** for the new accounts. Gmail plus addressing works: `you+lz-logs@gmail.com` and `you+lz-dev@gmail.com`.
 
-**Software on your Mac**
+**Software on your Mac** (VS Code's terminal)
 | Tool | Check | Install |
 | --- | --- | --- |
 | Terraform 1.10+ | `terraform -version` | `brew install hashicorp/tap/terraform` |
 | AWS CLI v2 | `aws --version` | `brew install awscli` |
 
+**An admin identity for yourself, from Okta.** Use a Lakeview user (`jason.roland@lakeviewhealth.example`), not a personal or business login, so it's the name AWS and CloudTrail record.
+1. Okta: create the user (password set by admin), a group `AWS-Platform-Admins` with that user, assign the group to the AWS IAM Identity Center app, and **Push Groups**.
+2. AWS, signed in to the **management account** (Identity Center, us-east-1): Permission sets > Create > Predefined > **AdministratorAccess**, name `LakeviewPlatformAdmin`, 1 hour session. AWS accounts > management account > Assign > `AWS-Platform-Admins` > `LakeviewPlatformAdmin`. 📸
+*Why from the management account:* a delegated administrator can't grant access to the management account. Only the management account can.
+
 **Sign in from the terminal without access keys.**
-1. Identity Center (management account) > Permission sets > Create > Predefined > **AdministratorAccess**. Then AWS accounts > your management account > Assign users > **you** > AdministratorAccess.
-2. In the terminal:
 ```bash
-aws configure sso --profile lakeview-mgmt      # start URL = your AWS access portal URL, region us-east-2
+aws configure sso --profile lakeview-mgmt      # session lakeview, start URL = access portal URL, SSO region us-east-1, default region us-east-2
 aws sts get-caller-identity --profile lakeview-mgmt
-export AWS_PROFILE=lakeview-mgmt
 ```
-*Why:* no long lived access keys on your laptop. The CLI gets short term credentials from Identity Center, the same way people sign in.
+📸 the Arn showing `AWSReservedSSO_LakeviewPlatformAdmin` and your Lakeview user.
+*Why:* no long lived access keys on your laptop. The CLI gets short term credentials through Okta and Identity Center.
+
+**If the browser shows Okta "400 Bad SAML request":** AWS has two sets of sign in addresses (dual stack and IPv4). Okta's AWS app must list the ACS URL for the access portal you start from. Pick one set and use it everywhere: in Identity Center > Settings > Identity source > Manage authentication, copy the ACS URL from the same tab (Dual stack or IPv4 only) as your start URL into Okta's **AWS SSO ACS URL**.
 
 ```bash
 cd ~/Desktop/"Jason Github Labs"
 git clone https://github.com/jasonroland-tech/aws-landing-zone.git && cd aws-landing-zone
+export AWS_PROFILE=lakeview-mgmt
 ```
 
 ## Part 1: Organization, accounts and guardrails (40 min)
 
-**1. Check for an existing organization.** Enabling Identity Center in the Okta lab probably created one.
+**1. Discover what already exists.** Read only; changes nothing.
 ```bash
-aws organizations describe-organization --query Organization.Id --output text
+aws organizations describe-organization --query "Organization.[Id,FeatureSet]" --output text
+aws organizations list-accounts --query "Accounts[].[Name,Status]" --output table
+aws organizations list-roots --query "Roots[0].PolicyTypes[?Status=='ENABLED'].Type" --output table
+aws organizations list-aws-service-access-for-organization --query "EnabledServicePrincipals[].ServicePrincipal" --output table
 ```
-An ID like `o-abc123` means it exists. An `AWSOrganizationsNotInUseException` error means it doesn't.
+*Why:* Terraform owns the organization's list of trusted services and policy types. Anything missing from the code gets switched off on apply, including Identity Center. The services found here are in `existing_service_access_principals` in [`variables.tf`](stacks/01-organization/variables.tf); add any policy types found to `existing_policy_types` in your tfvars.
 
 **2. Prepare the stack.**
 ```bash
 cd stacks/01-organization
-cp terraform.tfvars.example terraform.tfvars     # put in your two plus emails and your budget email
+cp terraform.tfvars.example terraform.tfvars     # new account emails, the two existing accounts' emails, budget email
+aws organizations list-accounts --query "Accounts[].[Name,Id,Email]" --output table   # IDs and emails for the imports (don't screenshot)
 terraform init
 ```
 
-**3. If the organization exists, import it.** Terraform should manage it, not create a second one.
+**3. Import what exists.** Terraform should manage these, not create duplicates.
 ```bash
-terraform import aws_organizations_organization.this o-abc123
+terraform import aws_organizations_organization.this <org id>
+terraform import aws_organizations_account.identity_admin <identity delegated admin account id>
+terraform import aws_organizations_account.sandbox <workload account id>
 ```
-*Why:* importing is how teams bring things that were clicked into existence under code. It's the same idea as the Okta drift lab, from the other direction.
+*Why:* importing is how teams bring things that were clicked into existence under code. The two imported accounts have `prevent_destroy`, so Terraform can move them into OUs but never close them.
 
-**4. Plan and apply.**
+**4. Plan, read, apply.**
 ```bash
-terraform plan        # expect: 2 OUs, 2 accounts, 4 SCPs + 1 tag policy and their attachments, 1 budget (and the org if you didn't import)
+terraform plan
+```
+Read the plan before applying. Expect: 2 OUs, 2 new accounts, 2 accounts **moved** (updated in place, not replaced), 4 SCPs + 1 tag policy and their attachments, 1 budget, and the organization updated in place to add CloudTrail. **Stop if the organization shows any service or policy type being removed.**
+```bash
 terraform apply
 ```
-Creating the accounts takes a few minutes. 📸 the `Apply complete!` line, then AWS Organizations > AWS accounts showing `lakeview-log-archive` under **Security** and `lakeview-dev` under **Workloads**.
+Creating the accounts takes a few minutes. 📸 the `Apply complete!` line and `accounts_by_ou`, then AWS Organizations > AWS accounts showing the Security and Workloads OUs.
 
 **What you built:**
 | Piece | Why |
 | --- | --- |
-| Management account | Only billing, the organization and identity. No workloads ever run here |
+| Management account | Only billing and the organization. No workloads ever run here |
+| Identity Delegated Admin (existing, Security OU) | Runs IAM Identity Center day to day, so identity work stays out of the management account |
+| Sandbox (existing, Workloads OU) | The Okta to AWS lab account, now under the same guardrails |
 | Log Archive account | Holds audit logs where the people who run apps can't delete them |
 | Dev account | Where the next projects deploy. Isolated: a mistake here can't touch logs or billing |
 | 4 SCPs on both OUs | Guardrails that even an account admin can't override |

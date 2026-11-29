@@ -28,3 +28,31 @@ variable "monthly_budget_usd" {
   type        = number
   default     = 15
 }
+
+variable "existing_service_access_principals" {
+  description = "AWS services the organization already trusts. Discovered before the first apply so Terraform keeps them on."
+  type        = list(string)
+  default = [
+    "account-access.amazonaws.com",
+    "account.amazonaws.com",
+    "compute-optimizer.amazonaws.com",
+    "cost-optimization-hub.bcm.amazonaws.com",
+    "iam.amazonaws.com",
+    "notifications.amazonaws.com",
+    "sso.amazonaws.com",
+  ]
+}
+
+variable "existing_policy_types" {
+  description = "Policy types already enabled on the organization root. Kept on by Terraform."
+  type        = list(string)
+  default     = []
+}
+
+variable "existing_accounts" {
+  description = "Accounts the AWS sign up created. Imported and moved into OUs, never created or closed by Terraform. Set in terraform.tfvars."
+  type = object({
+    identity_admin_email = string
+    sandbox_email        = string
+  })
+}
