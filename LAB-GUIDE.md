@@ -29,7 +29,7 @@ export AWS_PROFILE=lakeview-mgmt
 *Why:* no long lived access keys on your laptop. The CLI gets short term credentials from Identity Center, the same way people sign in.
 
 ```bash
-cd ~/Desktop/"Azure Project"
+cd ~/Desktop/"Jason Github Labs"
 git clone https://github.com/jasonroland-tech/aws-landing-zone.git && cd aws-landing-zone
 ```
 
