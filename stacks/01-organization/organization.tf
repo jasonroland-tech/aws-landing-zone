@@ -1,5 +1,5 @@
 # The organization itself. If your account already has one (IAM Identity Center from the
-# Okta to AWS lab creates one), import it instead of creating it. See LAB-GUIDE Lab 1.
+# Okta to AWS lab creates one), import it instead of creating it. See LAB-GUIDE Part 1.
 resource "aws_organizations_organization" "this" {
   feature_set = "ALL"
 

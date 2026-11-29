@@ -33,7 +33,7 @@ cd ~/Desktop/"Jason Github Labs"
 git clone https://github.com/jasonroland-tech/aws-landing-zone.git && cd aws-landing-zone
 ```
 
-## Lab 1: Organization, accounts and guardrails (40 min)
+## Part 1: Organization, accounts and guardrails (40 min)
 
 **1. Check for an existing organization.** Enabling Identity Center in the Okta lab probably created one.
 ```bash
@@ -73,7 +73,7 @@ Creating the accounts takes a few minutes. 📸 the `Apply complete!` line, then
 
 Confirm the budget email subscription if AWS sends one.
 
-## Lab 2: Prove the guardrails and turn on the audit trail (35 min)
+## Part 2: Prove the guardrails and turn on the audit trail (35 min)
 
 **5. A profile for the dev account.** Add this to `~/.aws/config` (use your dev account ID from `terraform output`):
 ```ini
@@ -82,7 +82,7 @@ role_arn = arn:aws:iam::DEV_ACCOUNT_ID:role/OrganizationAccountAccessRole
 source_profile = lakeview-mgmt
 region = us-east-2
 ```
-*What this is:* the role AWS Organizations put in every new account. Real teams treat it as break glass access and use Identity Center for daily work (Lab 3).
+*What this is:* the role AWS Organizations put in every new account. Real teams treat it as break glass access and use Identity Center for daily work (Part 3).
 
 **6. Try to break the rules.** Each of these runs as a full admin in the dev account:
 ```bash
@@ -101,10 +101,10 @@ terraform init && terraform apply
 ```
 Terraform makes the bucket **inside the Log Archive account** (through the second provider block) and the trail in the management account. One trail now records every API call in every account, including accounts created later.
 
-**8. Find your denied call.** In the console, switch to the dev account (top right > Switch role, or the access portal after Lab 3) > CloudTrail > Event history > filter **Event name = DescribeVpcs**. The us-west-1 call shows **AccessDenied**. 📸
+**8. Find your denied call.** In the console, switch to the dev account (top right > Switch role, or the access portal after Part 3) > CloudTrail > Event history > filter **Event name = DescribeVpcs**. The us-west-1 call shows **AccessDenied**. 📸
 Within about 15 minutes, log files also land in the Log Archive bucket under `AWSLogs/<org-id>/`.
 
-## Lab 3: Okta sign in to the dev account (40 min)
+## Part 3: Okta sign in to the dev account (40 min)
 
 **9. Create the groups in Okta.**
 - `AWS-Dev-Admins`: you and Cara. `AWS-Dev-ReadOnly`: Ava.
