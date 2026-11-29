@@ -5,9 +5,9 @@ variable "region" {
 }
 
 variable "allowed_regions" {
-  description = "Regions member accounts may use. Everything else is denied by the region guard SCP."
+  description = "Regions member accounts may use. Everything else is denied by the region guard SCP. us-east-1 stays allowed because IAM Identity Center's home Region is there."
   type        = list(string)
-  default     = ["us-east-2", "us-west-2"]
+  default     = ["us-east-1", "us-east-2", "us-west-2"]
 }
 
 variable "account_emails" {
