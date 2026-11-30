@@ -44,9 +44,9 @@ variable "existing_service_access_principals" {
 }
 
 variable "existing_policy_types" {
-  description = "Policy types already enabled on the organization root. Kept on by Terraform."
+  description = "Policy types already enabled on the organization root (found with list-roots). Kept on by Terraform."
   type        = list(string)
-  default     = []
+  default     = ["RESOURCE_CONTROL_POLICY"]
 }
 
 variable "existing_accounts" {
