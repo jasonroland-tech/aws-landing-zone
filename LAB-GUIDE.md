@@ -97,7 +97,8 @@ Confirm the budget email subscription if AWS sends one.
 aws configure set role_arn arn:aws:iam::DEV_ACCOUNT_ID:role/OrganizationAccountAccessRole --profile lakeview-dev-breakglass
 aws configure set source_profile lakeview-mgmt --profile lakeview-dev-breakglass
 aws configure set region us-east-2 --profile lakeview-dev-breakglass
-aws sts get-caller-identity --profile lakeview-dev-breakglass    # Arn shows OrganizationAccountAccessRole in the dev account
+aws configure set role_session_name <your.name>-breakglass --profile lakeview-dev-breakglass   # so CloudTrail shows who used break glass
+aws sts get-caller-identity --profile lakeview-dev-breakglass    # Arn ends in OrganizationAccountAccessRole/<your.name>-breakglass
 ```
 *What this is:* the role AWS Organizations put in every new account. Real teams treat it as break glass access and use Identity Center for daily work (Part 3).
 
