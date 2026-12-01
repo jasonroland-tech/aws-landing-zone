@@ -158,7 +158,15 @@ terraform init && terraform apply
 | Lakeview-Dev-Admin | AWS-Dev-Admins | 1 hour | Admin in dev only |
 | Lakeview-Dev-ReadOnly | AWS-Dev-ReadOnly | 4 hours | Read only, plus a deny on reading secrets and S3 objects |
 
-**11. Test as Ava.** Private window > Okta > AWS tile > lakeview-dev > Lakeview-Dev-ReadOnly. She can see EC2 and S3 bucket lists but gets **AccessDenied** opening a secret. 📸
+**11. Test as Ava.** First give her something to fail on, a fake secret in dev:
+```bash
+aws secretsmanager create-secret --name lakeview/test-db-password --secret-string not-a-real-password --region us-east-2 --profile lakeview-dev-breakglass
+```
+Private window > Okta as Ava > AWS tile > lakeview-dev > Lakeview-Dev-ReadOnly, Region **us-east-2**. She can open the EC2 and Secrets Manager pages and see the secret's name, but **Retrieve secret value** fails with an explicit deny. 📸
+Then delete the secret (about $0.40 a month if left):
+```bash
+aws secretsmanager delete-secret --secret-id lakeview/test-db-password --force-delete-without-recovery --region us-east-2 --profile lakeview-dev-breakglass
+```
 *Why the extra deny:* AWS's ReadOnlyAccess policy can read data, not just settings. Support and auditors need to see configuration, not patient data.
 
 **12. Your daily profile for the next projects.**
