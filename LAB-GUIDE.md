@@ -138,7 +138,7 @@ Wait 5 to 15 minutes for CloudTrail to deliver the file, then search it:
 ```bash
 python3 ../../scripts/find-event.py --bucket lakeview-org-cloudtrail-LOG_ARCHIVE_ACCOUNT_ID --org ORG_ID --account DEV_ACCOUNT_ID --region us-west-1 --event DescribeVpcs --profile lakeview-logs-breakglass
 ```
-It prints the event with `errorCode` AccessDenied, the "explicit deny in a service control policy" message, and **who**: the break glass role with your session name. The guardrail stopped it, and the audit trail recorded who tried, in an account the dev admin can't touch. 📸
+It prints the event with `errorCode` Client.UnauthorizedOperation (EC2's name for access denied), the "explicit deny in a service control policy" message, and **who**: the break glass role with your session name. The guardrail stopped it, and the audit trail recorded who tried, in an account the dev admin can't touch. 📸
 📸 the bucket in the S3 console too (signed in to the Log Archive account), showing `AWSLogs/<org-id>/<account>/CloudTrail/<region>/`.
 
 ## Part 3: Okta sign in to the dev account (40 min)
