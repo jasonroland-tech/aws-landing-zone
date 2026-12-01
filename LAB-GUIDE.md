@@ -2,7 +2,7 @@
 
 **Scenario:** Lakeview Health is moving its patient portal to AWS. Before any app is built, the platform team needs a foundation: separate accounts, guardrails nobody can switch off, an audit trail of every API call, and sign in through Okta.
 
-**Three labs, 35 to 45 minutes each. Cost:** about $0 (CloudTrail's first organization trail is free for management events; S3 logs cost pennies; the first two budgets are free).
+**Three parts, 35 to 45 minutes each. Cost:** about $0 (CloudTrail's first organization trail is free for management events; S3 logs cost pennies; the first two budgets are free).
 
 📸 = screenshot for the README. Redact account IDs, the organization ID and your emails.
 
