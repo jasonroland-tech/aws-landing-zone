@@ -1,6 +1,6 @@
 # AWS Landing Zone with Terraform
 
-> **Loom walkthrough:** _link coming soon_
+> **Loom walkthrough:** _link coming soon_ · **Status:** built and tested
 
 **AWS Lab 1 of the Lakeview Health cloud engineering series.**
 
@@ -36,11 +36,39 @@ Before Lakeview Health deploys anything to AWS, it needs a foundation: separate 
 
 | Test | Expected | Result |
 | --- | --- | --- |
-| Accounts created | Log Archive in Security, Dev in Workloads | _pending_ |
-| Region guard | `describe-vpcs` in us-west-1 denied by SCP | _pending_ |
-| Leave org | Denied by SCP | _pending_ |
-| Audit trail | Denied call visible in CloudTrail, logs in the Log Archive bucket | _pending_ |
-| Okta read only | Ava signs in to dev, can't read a secret | _pending_ |
+| Take over the existing organization | Import, then a plan that only adds | ✅ 20 added, 3 changed, 0 destroyed. Existing accounts moved into OUs, nothing replaced |
+| Accounts created | Log Archive in Security, Dev in Workloads | ✅ |
+| Region guard | `describe-vpcs` in us-west-1 denied by SCP | ✅ Denied, even as full admin |
+| Leave org | Denied by SCP | ✅ Denied |
+| Audit trail | Denied call found in the Log Archive bucket, with who did it | ✅ Found by [`scripts/find-event.py`](scripts/find-event.py), attributed to the named break glass session |
+| Okta read only | Ava signs in to dev, can't read a secret | ✅ Sees the secret's name, "Failed to get the secret value" |
+| Daily access | Engineer signs in through Okta, 1 hour admin in dev only | ✅ `AWSReservedSSO_Lakeview-Dev-Admin` role, no access keys |
+
+## Screenshots
+
+All screenshots are redacted: account, organization and resource IDs, emails and role session IDs.
+
+| # | Shows |
+| --- | --- |
+| 01, 01a | Platform admins group from Okta, pushed by SCIM and assigned to the management account |
+| 02 | AWS CLI signed in through Okta SAML |
+| 03, 04 | Import of the existing organization: the plan only adds, then apply complete |
+| 05 | Accounts sorted into the Security and Workloads OUs |
+| 06 | Guardrails block a full admin: wrong Region and leaving the organization |
+| 07 | Organization trail and the Log Archive bucket applied |
+| 08 | The denied call, found in the Log Archive bucket, with who tried it |
+| 09, 09a | Dev groups created in Okta and pushed to Identity Center |
+| 10, 10a | Permission sets and assignments applied and provisioned |
+| 11, 11a | Ava's read only access: secret value denied |
+| 12 | Daily admin profile through Okta |
+
+## What I learned
+
+- **Discovery before code.** The organization already existed. Terraform fully owns the list of trusted services and policy types, so writing it from scratch would have quietly turned off 7 service integrations and Resource Control Policies. I read the live settings first, then wrote them into the code.
+- **One SAML URL, not two.** SP initiated sign in failed with "400 Bad SAML request" because Okta had the dual stack ACS URL and the CLI used the IPv4 portal. Standardizing on the IPv4 URL fixed it.
+- **Guardrails stop reading too.** The region guard also blocks `cloudtrail lookup-events` in a blocked Region. The organization trail is how you still see what happened there.
+- **Break glass needs a name.** `role_session_name` puts the engineer's name in every CloudTrail record made with the shared break glass role.
+- **AWS ReadOnlyAccess reads data.** It can read secret values and S3 objects, so the read only permission set adds an explicit deny.
 
 ## Security notes
 
