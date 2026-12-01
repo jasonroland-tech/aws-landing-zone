@@ -119,14 +119,27 @@ terraform init && terraform apply
 ```
 Terraform makes the bucket **inside the Log Archive account** (through the second provider block) and the trail in the management account. One trail now records every API call in every account, including accounts created later.
 
-**8. Find your denied call.** CloudTrail event history is kept per Region, so look in **us-west-1**, where the denied call happened:
+**8. Find your denied call in the Log Archive.** CloudTrail event history is kept per Region, so the obvious move is `aws cloudtrail lookup-events --region us-west-1`. Try it: the region guard denies that too. Even *reading* logs is blocked outside the allowed Regions. 📸 that error, it's a nice proof.
+
+That is exactly why the organization trail exists: it copies every Region's events from every account into one bucket in the Log Archive account. Read the evidence there.
+
+First, repeat the denied call so it happens after the trail was turned on:
 ```bash
-aws cloudtrail lookup-events --region us-west-1 --profile lakeview-dev-breakglass \
-  --lookup-attributes AttributeKey=EventName,AttributeValue=DescribeVpcs \
-  --query "Events[0].CloudTrailEvent" --output text | python3 -m json.tool | grep -E '"(eventName|errorCode|errorMessage|awsRegion)"'
+aws ec2 describe-vpcs --region us-west-1 --profile lakeview-dev-breakglass
 ```
-It shows `AccessDenied` and the "explicit deny in a service control policy" message: the guardrail stopped it, and the audit trail recorded who tried. 📸
-Within about 15 minutes, log files also land in the Log Archive bucket under `AWSLogs/<org-id>/`. 📸 the bucket in S3, signed in to the log archive account (or `aws s3 ls s3://<bucket>/AWSLogs/ --profile` with access to that account).
+Then a break glass profile for the Log Archive account (ID from `terraform output` in 01-organization):
+```bash
+aws configure set role_arn arn:aws:iam::LOG_ARCHIVE_ACCOUNT_ID:role/OrganizationAccountAccessRole --profile lakeview-logs-breakglass
+aws configure set source_profile lakeview-mgmt --profile lakeview-logs-breakglass
+aws configure set region us-east-2 --profile lakeview-logs-breakglass
+aws configure set role_session_name <your.name>-breakglass --profile lakeview-logs-breakglass
+```
+Wait 5 to 15 minutes for CloudTrail to deliver the file, then search it:
+```bash
+python3 ../../scripts/find-event.py --bucket lakeview-org-cloudtrail-LOG_ARCHIVE_ACCOUNT_ID --org ORG_ID --account DEV_ACCOUNT_ID --region us-west-1 --event DescribeVpcs --profile lakeview-logs-breakglass
+```
+It prints the event with `errorCode` AccessDenied, the "explicit deny in a service control policy" message, and **who**: the break glass role with your session name. The guardrail stopped it, and the audit trail recorded who tried, in an account the dev admin can't touch. 📸
+📸 the bucket in the S3 console too (signed in to the Log Archive account), showing `AWSLogs/<org-id>/<account>/CloudTrail/<region>/`.
 
 ## Part 3: Okta sign in to the dev account (40 min)
 
