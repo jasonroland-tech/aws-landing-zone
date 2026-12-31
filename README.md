@@ -94,11 +94,9 @@ See [LAB-GUIDE.md](LAB-GUIDE.md). Next project: [aws-app-platform](https://githu
 | --- | --- | --- |
 | 1 | **aws-landing-zone** (this repo) | Organizations, SCPs, org CloudTrail, Okta sign in |
 | 2 | [aws-app-platform](https://github.com/jasonroland-tech/aws-app-platform) | VPC, ECS Fargate, ALB with WAF, Multi AZ RDS |
-| 3 | [aws-cicd-oidc](https://github.com/jasonroland-tech/aws-cicd-oidc) | GitHub Actions to ECS with OIDC, no stored keys, then Terraform through a PR pipeline |
-| 4 | [docker-kubernetes-lab](https://github.com/jasonroland-tech/docker-kubernetes-lab) | Docker, Kubernetes, Helm, then EKS |
-| 5 | [aws-ssm-linux-ops](https://github.com/jasonroland-tech/aws-ssm-linux-ops) | Linux and Windows fleet ops with Systems Manager |
-| 6 | [aws-observability-dr](https://github.com/jasonroland-tech/aws-observability-dr) | Alarms, backups, restore testing and a cost review |
-| 7 | [aws-security-automation](https://github.com/jasonroland-tech/aws-security-automation) | GuardDuty, Security Hub, auto remediation, DynamoDB audit log |
-| 8 | [aws-cloud-migration](https://github.com/jasonroland-tech/aws-cloud-migration) | Rehost an Azure VM with MGN, then make it highly available |
+| 3 | [aws-terraform-ansible](https://github.com/jasonroland-tech/aws-terraform-ansible) | Terraform modules, EC2, S3, Ansible, nginx |
+| 4 | aws-container-cicd | Docker, Jenkins pipeline, Kubernetes manifests |
+| 5 | aws-vpc-mysql | VPC, public and private subnets, Linux, MySQL |
+| 6 | aws-iam-access | IAM users, groups, roles, custom policy, MFA |
 
 Identity and access management labs: see the [identity lab series](https://github.com/jasonroland-tech/active-directory-lab#lakeview-health-identity-lab-series).
