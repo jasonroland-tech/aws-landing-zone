@@ -95,8 +95,8 @@ See [LAB-GUIDE.md](LAB-GUIDE.md). Next project: [aws-app-platform](https://githu
 | 1 | **aws-landing-zone** (this repo) | Organizations, SCPs, org CloudTrail, Okta sign in |
 | 2 | [aws-app-platform](https://github.com/jasonroland-tech/aws-app-platform) | VPC, ECS Fargate, ALB with WAF, Multi AZ RDS |
 | 3 | [aws-terraform-ansible](https://github.com/jasonroland-tech/aws-terraform-ansible) | Terraform modules, EC2, S3, Ansible, nginx |
-| 4 | aws-container-cicd | Docker, Jenkins pipeline, Kubernetes manifests |
-| 5 | aws-vpc-mysql | VPC, public and private subnets, Linux, MySQL |
-| 6 | aws-iam-access | IAM users, groups, roles, custom policy, MFA |
+| 4 | [aws-container-cicd](https://github.com/jasonroland-tech/aws-container-cicd) | Docker, Jenkins pipeline, Kubernetes manifests |
+| 5 | [aws-vpc-mysql](https://github.com/jasonroland-tech/aws-vpc-mysql) | VPC, public and private subnets, Linux, MySQL |
+| 6 | [aws-iam-access](https://github.com/jasonroland-tech/aws-iam-access) | IAM users, groups, roles, custom policy, MFA |
 
 Identity and access management labs: see the [identity lab series](https://github.com/jasonroland-tech/active-directory-lab#lakeview-health-identity-lab-series).
