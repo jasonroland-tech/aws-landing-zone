@@ -2,7 +2,7 @@
 
 > **Loom walkthrough:** _link coming soon_ · **Status:** built and tested
 
-**AWS Lab 1 of the Lakeview Health cloud engineering series.**
+**Lab 1 of 6 in my AWS Cloud Engineering Projects.**
 
 Before Lakeview Health deploys anything to AWS, it needs a foundation: separate accounts, guardrails nobody can switch off, an audit trail of every API call, and sign in through Okta instead of IAM users. This repo builds that foundation in Terraform, in three layered stacks.
 
@@ -88,7 +88,7 @@ See [LAB-GUIDE.md](LAB-GUIDE.md). Next project: [aws-app-platform](https://githu
 
 ---
 
-## Lakeview Health cloud engineering series
+## AWS Cloud Engineering Projects
 
 | # | Project | Focus |
 | --- | --- | --- |
